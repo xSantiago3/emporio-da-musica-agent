@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -17,6 +18,9 @@ TZ = ZoneInfo("America/Campo_Grande")
 # O LiteLLM lê as chaves dos provedores (OPENAI_API_KEY, GEMINI_API_KEY, ...) direto
 # de os.environ, então exportamos o .env para o ambiente do processo.
 load_dotenv(PROJECT_ROOT / ".env")
+# Usa o mapa de preços de modelos embutido no pacote em vez de baixá-lo no import
+# (evita travar a inicialização atrás de proxy/firewall corporativo).
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 
 class Settings(BaseSettings):
