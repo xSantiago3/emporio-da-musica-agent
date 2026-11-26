@@ -37,8 +37,10 @@ MODALIDADES_ENVIO = [
     {"modalidade": "SEDEX (Correios)", "prazo": "2 a 5 dias úteis"},
     {"modalidade": "Jadlog (.package)", "prazo": "3 a 8 dias úteis"},
 ]
-# Categorias com instrumentos de grande porte que podem exigir cotação especial (§5.2).
-CATEGORIAS_FRETE_ESPECIAL = {"Baterias e Percussão", "Teclados e Pianos", "Baixos"}
+# Instrumentos de grande porte que podem exigir cotação especial (§5.2: "baterias acústicas,
+# pianos digitais, contrabaixos"). Interpretamos "contrabaixo" como o acústico (Cordas
+# Orquestrais); baixo elétrico tem porte de guitarra.
+CATEGORIAS_FRETE_ESPECIAL = {"Baterias e Percussão", "Teclados e Pianos", "Cordas Orquestrais"}
 
 # §7.3 Reclamações
 PRAZO_RETORNO_HUMANO = "24 horas úteis"

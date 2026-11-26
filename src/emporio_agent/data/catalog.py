@@ -300,8 +300,6 @@ class Catalogo:
         candidatos = list(self.produtos)
         if cat:
             candidatos = [p for p in candidatos if p.categoria == cat]
-        if apenas_disponiveis:
-            candidatos = [p for p in candidatos if p.vendavel]
         if preco_min is not None:
             candidatos = [p for p in candidatos if p.preco_final >= preco_min]
         if preco_max is not None:
@@ -314,20 +312,37 @@ class Catalogo:
             candidatos = [p for p in candidatos if p.specs.get("eletronica") == esperado]
 
         q_toks = tokens(consulta, remover_stopwords=True) if consulta else []
+        indisponiveis_relevantes: list[Produto] = []
         if q_toks:
             pontuados = [(self._score(q_toks, p), p) for p in candidatos]
+            # O corte é relativo ao melhor resultado de TODO o catálogo: se o cliente pediu um
+            # modelo específico que está indisponível, não queremos devolver só "parecidos".
             melhor = max((s for s, _ in pontuados), default=0)
-            corte = max(0.5, melhor - 0.34)  # mantém os mais relevantes
+            corte = max(0.5, melhor - 0.34)
             pontuados = [(s, p) for s, p in pontuados if s >= corte and s > 0]
             pontuados.sort(key=lambda sp: (-sp[0], sp[1].preco_final))
             candidatos = [p for _, p in pontuados]
+            if apenas_disponiveis:
+                melhor_vendavel = max((s for s, p in pontuados if p.vendavel), default=0)
+                indisponiveis_relevantes = [
+                    p for s, p in pontuados if not p.vendavel and s > melhor_vendavel
+                ][:3]
         else:
             candidatos.sort(key=lambda p: p.preco_final)
+        if apenas_disponiveis:
+            candidatos = [p for p in candidatos if p.vendavel]
 
-        resultado = {
+        resultado: dict = {
             "total_encontrado": len(candidatos),
             "produtos": [p.resumo() for p in candidatos[:limite]],
         }
+        if indisponiveis_relevantes:
+            resultado["correspondencias_indisponiveis"] = [
+                p.resumo() for p in indisponiveis_relevantes
+            ]
+            resultado["observacao_indisponiveis"] = (
+                "O item mais parecido com a busca não está à venda; use obter_produto para ver alternativas."
+            )
         if cat:
             resultado["categoria"] = cat
             if not any(p.categoria == cat for p in self.produtos):
