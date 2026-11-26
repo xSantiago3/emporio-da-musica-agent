@@ -340,8 +340,16 @@ class Catalogo:
             resultado["correspondencias_indisponiveis"] = [
                 p.resumo() for p in indisponiveis_relevantes
             ]
+        # Se o item mais relevante para a busca não está à venda (venha ele da lista principal,
+        # quando apenas_disponiveis=False, ou das correspondências), as alternativas já vão junto.
+        alvo = indisponiveis_relevantes[0] if indisponiveis_relevantes else None
+        if alvo is None and q_toks and candidatos and not candidatos[0].vendavel:
+            alvo = candidatos[0]
+        if alvo is not None:
+            resultado["alternativas_disponiveis"] = [p.resumo() for p in self.alternativas(alvo)]
             resultado["observacao_indisponiveis"] = (
-                "O item mais parecido com a busca não está à venda; use obter_produto para ver alternativas."
+                f"'{alvo.nome}' não está à venda agora ({alvo.disponibilidade}). Informe isso e "
+                "já sugira as alternativas disponíveis listadas (§7.3)."
             )
         if cat:
             resultado["categoria"] = cat

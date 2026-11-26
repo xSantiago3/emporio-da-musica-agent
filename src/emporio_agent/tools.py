@@ -163,19 +163,25 @@ def registrar_atendimento_humano(
     resumo: str,
     contato: str | None = None,
     numero_pedido: int | None = None,
+    protocolo_existente: str | None = None,
 ) -> str:
     """Registra o caso para a equipe humana (reclamações, pedidos atrasados, solicitações de troca/devolução, dúvidas que o manual não cobre).
+
+    Um protocolo por assunto: se já abriu um nesta conversa para o mesmo pedido/caso, passe
+    o número em protocolo_existente para complementar em vez de abrir outro.
 
     Args:
         motivo: Tipo do caso.
         resumo: Resumo objetivo do que o cliente precisa, em uma ou duas frases.
         contato: Telefone ou e-mail para retorno, se o cliente informou.
         numero_pedido: Número do pedido relacionado, se houver.
+        protocolo_existente: Protocolo já aberto nesta conversa para o mesmo caso (complemento).
     """
     agora_ = agora()
-    protocolo = f"EM-{agora_:%Y%m%d}-{uuid.uuid4().hex[:4].upper()}"
+    protocolo = protocolo_existente or f"EM-{agora_:%Y%m%d}-{uuid.uuid4().hex[:4].upper()}"
     registro = {
         "protocolo": protocolo,
+        "tipo": "complemento" if protocolo_existente else "abertura",
         "registrado_em": datetime.now().isoformat(timespec="seconds"),
         "motivo": motivo,
         "resumo": resumo,
@@ -189,6 +195,7 @@ def registrar_atendimento_humano(
     loja = status_loja(agora_)
     r = {
         "protocolo": protocolo,
+        "situacao": "caso complementado" if protocolo_existente else "caso aberto",
         "prazo_retorno": regras.PRAZO_RETORNO_HUMANO,
         "loja_aberta_agora": loja["loja_aberta"],
     }

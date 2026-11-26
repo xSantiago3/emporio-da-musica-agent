@@ -78,6 +78,13 @@ def test_tool_busca_modelo_especifico_indisponivel():
     assert r["total_encontrado"] == 0  # não devolve "parecidos" no lugar do modelo pedido
     r = _call(buscar_produtos, consulta="Giannini GF-3D")  # ativo, sem estoque
     assert r["correspondencias_indisponiveis"][0]["disponibilidade"] == "sem estoque no momento"
+    # As alternativas já vêm na mesma resposta (§7.3), à venda e do mesmo tipo (violão de aço).
+    alts = r["alternativas_disponiveis"]
+    assert len(alts) == 3
+    assert all(a["categoria"] == "Violões" and a["specs"]["cordas"] == "aço" for a in alts)
+    # Mesmo pedindo também os indisponíveis, as alternativas vêm junto.
+    r = _call(buscar_produtos, consulta="Giannini GF-3D", apenas_disponiveis=False)
+    assert r["produtos"][0]["id"] == 96 and len(r["alternativas_disponiveis"]) == 3
 
 
 def test_tool_busca_por_marca_continua_ampla():
