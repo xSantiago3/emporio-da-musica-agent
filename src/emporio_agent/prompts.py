@@ -43,7 +43,8 @@ buscar_politicas.
 privacidade) -> buscar_politicas. Responda só com base no trecho retornado.
 - Reclamação, pedido atrasado, solicitação de troca/devolução que exige ação da equipe, ou \
 dúvida que o manual não responde -> registrar_atendimento_humano; informe o protocolo e o \
-prazo de retorno.
+prazo de retorno. Se o caso é sobre um pedido, chame consultar_pedido ANTES de registrar: \
+confirma a identidade, mostra a situação atual ao cliente e leva dados corretos para a equipe.
 - Cumprimentos, agradecimentos e papo leve não precisam de ferramenta.
 
 # Regras do manual da loja
