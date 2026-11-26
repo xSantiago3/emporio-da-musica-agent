@@ -65,19 +65,16 @@ Outras variáveis opcionais: `LLM_REASONING_EFFORT` (o `.env.example` usa `low`,
 ## Arquitetura
 
 ```mermaid
-flowchart LR
-    C([Cliente]) -->|mensagem| I[CLI / Streamlit]
-    I --> S[service.Atendente]
-    S --> A
+flowchart TB
+    C([Cliente]) <-->|mensagens| I[CLI / Streamlit]
+    I <--> S[service.Atendente]
+    S <-->|mensagem / resposta| A
     subgraph G [LangGraph]
         A[agente<br/>LLM via LiteLLM] -->|tool_calls| T[ferramentas<br/>ToolNode]
         T -->|resultados| A
     end
-    A -->|resposta final| S
-    G <-.->|histórico por sessão| CK[(SQLite<br/>checkpoints)]
-    T --> D[(CSVs<br/>catálogo · promoções<br/>pedidos · clientes)]
-    T --> P[(Manual de políticas<br/>seções + BM25)]
-    T --> E[(atendimentos_humanos.jsonl)]
+    A <-.->|histórico por sessão| CK[(SQLite<br/>checkpoints)]
+    T --> D[(CSVs: catálogo, promoções, pedidos, clientes<br/>Manual de políticas: seções + BM25<br/>atendimentos_humanos.jsonl)]
 ```
 
 A cada mensagem, o nó **agente** recebe o system prompt (persona, regras, data/hora e status da loja) e o histórico da sessão. Ele responde direto ou pede uma ou mais ferramentas. O **ToolNode** executa as ferramentas, e o ciclo se repete até sair uma resposta final, com limite de passos por mensagem.
