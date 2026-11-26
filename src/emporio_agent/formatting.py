@@ -13,6 +13,16 @@ def brl(valor: float) -> str:
     return "R$ " + s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def quebras_duras(texto: str) -> str:
+    """Mantém as quebras de linha da mensagem ao renderizar como markdown.
+
+    O LLM escreve no estilo WhatsApp (uma ideia por linha); em markdown, uma quebra simples
+    vira espaço e as linhas se juntam. Dois espaços no fim da linha forçam a quebra.
+    """
+    linhas = (linha.rstrip() + "  " if linha.strip() else "" for linha in texto.splitlines())
+    return "\n".join(linhas)
+
+
 def data_br(d: date | None) -> str | None:
     return d.strftime("%d/%m/%Y") if d else None
 

@@ -14,6 +14,7 @@ from rich.prompt import Prompt
 from rich.table import Table
 
 from emporio_agent.config import get_settings, hoje
+from emporio_agent.formatting import quebras_duras
 
 if hasattr(sys.stdout, "reconfigure"):  # acentos e emojis no console do Windows
     sys.stdout.reconfigure(encoding="utf-8")
@@ -73,7 +74,7 @@ def chat(
         console.print(f"[bold cyan]Você:[/] {pergunta}")
         if debug:
             _mostrar_ferramentas(resp)
-        console.print("[bold yellow]Tom:[/]", Markdown(resp.texto), "")
+        console.print("[bold yellow]Tom:[/]", Markdown(quebras_duras(resp.texto)), "")
 
     while True:
         try:
@@ -94,7 +95,7 @@ def chat(
             _mostrar_ferramentas(resp, completo=True)
         if resp.erro:
             console.print(f"[red dim]erro: {resp.erro}[/]")
-        console.print("[bold yellow]Tom:[/]", Markdown(resp.texto), "")
+        console.print("[bold yellow]Tom:[/]", Markdown(quebras_duras(resp.texto)), "")
     console.print(f"[dim]Até mais! Para retomar: emporio chat --sessao {sessao}[/]")
 
 

@@ -1,6 +1,12 @@
 from emporio_agent.formatting import brl
 
 
+def test_quebras_duras():
+    from emporio_agent.formatting import quebras_duras
+
+    assert quebras_duras("Opções:\n• A\n\n• B") == "Opções:  \n• A  \n\n• B  "
+
+
 def test_brl():
     assert brl(2199) == "R$ 2.199,00"
     assert brl(1967.18) == "R$ 1.967,18"
