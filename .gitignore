@@ -1,0 +1,19 @@
+# Ambiente
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Segredos
+.env
+
+# Gerados em tempo de execução (histórico de conversas, atendimentos registrados)
+data/processed/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
