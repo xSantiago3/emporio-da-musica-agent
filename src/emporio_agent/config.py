@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import date, datetime
+from datetime import date, datetime, time
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -40,11 +40,15 @@ class Settings(BaseSettings):
     history_max_tokens: int = 6000
     # Data usada como "hoje" nas regras de prazo. None = data real.
     emporio_data_referencia: date | None = None
+    # Hora fixa (HH:MM) para simulações reprodutíveis. None = hora real.
+    emporio_hora_referencia: time | None = None
 
     raw_dir: Path = PROJECT_ROOT / "data" / "raw"
     processed_dir: Path = PROJECT_ROOT / "data" / "processed"
 
-    @field_validator("emporio_data_referencia", "llm_reasoning_effort", mode="before")
+    @field_validator(
+        "emporio_data_referencia", "emporio_hora_referencia", "llm_reasoning_effort", mode="before"
+    )
     @classmethod
     def _vazio_vira_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
@@ -58,13 +62,17 @@ def get_settings() -> Settings:
 def agora() -> datetime:
     """Data/hora atual em Campo Grande.
 
-    Se EMPORIO_DATA_REFERENCIA estiver definida, troca só a data (mantém a hora real),
+    EMPORIO_DATA_REFERENCIA / EMPORIO_HORA_REFERENCIA substituem a data e/ou a hora reais,
     o que permite simular a operação na época dos pedidos do dataset.
     """
     now = datetime.now(TZ)
-    ref = get_settings().emporio_data_referencia
-    if ref:
-        now = now.replace(year=ref.year, month=ref.month, day=ref.day)
+    s = get_settings()
+    if s.emporio_data_referencia:
+        d = s.emporio_data_referencia
+        now = now.replace(year=d.year, month=d.month, day=d.day)
+    if s.emporio_hora_referencia:
+        h = s.emporio_hora_referencia
+        now = now.replace(hour=h.hour, minute=h.minute, second=0, microsecond=0)
     return now
 
 
