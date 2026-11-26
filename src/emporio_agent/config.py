@@ -1,0 +1,64 @@
+"""Configuração central do projeto (lida do ambiente / arquivo .env)."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from functools import lru_cache
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+TZ = ZoneInfo("America/Campo_Grande")
+
+# O LiteLLM lê as chaves dos provedores (OPENAI_API_KEY, GEMINI_API_KEY, ...) direto
+# de os.environ, então exportamos o .env para o ambiente do processo.
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    llm_model: str = "gemini/gemini-2.5-flash"
+    llm_temperature: float = 0.2
+    llm_max_tokens: int = 1024
+    llm_timeout_s: int = 60
+    # Orçamento (aprox. em tokens) do histórico enviado ao LLM a cada turno.
+    history_max_tokens: int = 6000
+    # Data usada como "hoje" nas regras de prazo. None = data real.
+    emporio_data_referencia: date | None = None
+
+    raw_dir: Path = PROJECT_ROOT / "data" / "raw"
+    processed_dir: Path = PROJECT_ROOT / "data" / "processed"
+
+    @field_validator("emporio_data_referencia", mode="before")
+    @classmethod
+    def _vazio_vira_none(cls, v: object) -> object:
+        return None if isinstance(v, str) and not v.strip() else v
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+def agora() -> datetime:
+    """Data/hora atual em Campo Grande.
+
+    Se EMPORIO_DATA_REFERENCIA estiver definida, troca só a data (mantém a hora real),
+    o que permite simular a operação na época dos pedidos do dataset.
+    """
+    now = datetime.now(TZ)
+    ref = get_settings().emporio_data_referencia
+    if ref:
+        now = now.replace(year=ref.year, month=ref.month, day=ref.day)
+    return now
+
+
+def hoje() -> date:
+    return agora().date()
