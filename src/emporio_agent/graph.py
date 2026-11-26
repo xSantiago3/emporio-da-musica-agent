@@ -25,13 +25,20 @@ from emporio_agent.tools import TOOLS
 
 
 def criar_llm(settings: Settings | None = None) -> BaseChatModel:
+    import litellm
+
+    # Descarta parâmetros que o modelo escolhido não aceita (ex.: temperature na família
+    # GPT-5), em vez de falhar: é o que permite trocar de provedor só pelo .env.
+    litellm.drop_params = True
     s = settings or get_settings()
+    extras = {"reasoning_effort": s.llm_reasoning_effort} if s.llm_reasoning_effort else {}
     return ChatLiteLLM(
         model=s.llm_model,
         temperature=s.llm_temperature,
         max_tokens=s.llm_max_tokens,
         request_timeout=s.llm_timeout_s,
         max_retries=2,
+        model_kwargs=extras,
     )
 
 

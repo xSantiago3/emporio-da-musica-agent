@@ -89,6 +89,28 @@ class Atendente:
                 out.append(("agente", texto_da_mensagem(m)))
         return out
 
+    def turnos(self, sessao: str) -> list[tuple[str, Resposta]]:
+        """Conversa agrupada por turno: (mensagem do cliente, resposta + ferramentas usadas)."""
+        out: list[tuple[str, Resposta]] = []
+        bloco: list[BaseMessage] = []
+        pergunta: str | None = None
+
+        def fechar() -> None:
+            if pergunta is None:
+                return
+            finais = [m for m in bloco if isinstance(m, AIMessage) and not m.tool_calls]
+            texto = texto_da_mensagem(finais[-1]).strip() if finais else ""
+            out.append((pergunta, Resposta(texto, _extrair_ferramentas(bloco))))
+
+        for m in self.mensagens(sessao):
+            if isinstance(m, HumanMessage):
+                fechar()
+                pergunta, bloco = texto_da_mensagem(m), []
+            else:
+                bloco.append(m)
+        fechar()
+        return out
+
     def responder(self, sessao: str, texto: str) -> Resposta:
         antes = len(self.mensagens(sessao))
         try:
@@ -111,3 +133,14 @@ class Atendente:
 
 def resumo_args(args: dict) -> str:
     return json.dumps(args, ensure_ascii=False)
+
+
+def chaves_faltando() -> list[str]:
+    """Variáveis de ambiente que o provedor do LLM_MODEL exige e não estão definidas."""
+    import litellm
+
+    try:
+        info = litellm.validate_environment(model=get_settings().llm_model)
+    except Exception:  # provedor desconhecido pelo validador: deixa a chamada real reportar
+        return []
+    return list(info.get("missing_keys") or [])

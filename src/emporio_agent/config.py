@@ -28,9 +28,13 @@ class Settings(BaseSettings):
         env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    llm_model: str = "gemini/gemini-2.5-flash"
+    llm_model: str = "openai/gpt-5.4-mini"
+    # Ignorada por modelos de raciocínio que não aceitam temperatura (ex.: família GPT-5).
     llm_temperature: float = 0.2
-    llm_max_tokens: int = 1024
+    # Em modelos de raciocínio o limite inclui os tokens de raciocínio: deixe folga.
+    llm_max_tokens: int = 4096
+    # "minimal" | "low" | "medium" | "high" — só para modelos que suportam (vazio = padrão).
+    llm_reasoning_effort: str | None = None
     llm_timeout_s: int = 60
     # Orçamento (aprox. em tokens) do histórico enviado ao LLM a cada turno.
     history_max_tokens: int = 6000
@@ -40,7 +44,7 @@ class Settings(BaseSettings):
     raw_dir: Path = PROJECT_ROOT / "data" / "raw"
     processed_dir: Path = PROJECT_ROOT / "data" / "processed"
 
-    @field_validator("emporio_data_referencia", mode="before")
+    @field_validator("emporio_data_referencia", "llm_reasoning_effort", mode="before")
     @classmethod
     def _vazio_vira_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
